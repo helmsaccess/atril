@@ -405,6 +405,7 @@ ev_sidebar_links_construct (EvSidebarLinks *ev_sidebar_links)
 	/* Create tree view */
 	loading_model = create_loading_model ();
 	priv->tree_view = gtk_tree_view_new_with_model (loading_model);
+	atk_object_set_name (gtk_widget_get_accessible (priv->tree_view), _("Index"));
 	g_object_unref (loading_model);
 
 	selection = gtk_tree_view_get_selection (GTK_TREE_VIEW (priv->tree_view));

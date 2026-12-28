@@ -435,6 +435,7 @@ ev_sidebar_bookmarks_init (EvSidebarBookmarks *sidebar_bookmarks)
 
         model = gtk_list_store_new (N_COLUMNS, G_TYPE_STRING, G_TYPE_UINT);
         priv->tree_view = gtk_tree_view_new_with_model (GTK_TREE_MODEL (model));
+        atk_object_set_name (gtk_widget_get_accessible (priv->tree_view), _("Bookmarks"));
         g_object_unref (model);
         g_signal_connect (priv->tree_view, "query-tooltip",
                           G_CALLBACK (ev_sidebar_bookmarks_query_tooltip),

@@ -367,6 +367,7 @@ ev_sidebar_init (EvSidebar *ev_sidebar)
 			  G_CALLBACK (ev_sidebar_close_clicked_cb),
 			  ev_sidebar);
 	gtk_widget_set_tooltip_text (close_button, _("Hide sidebar"));
+	atk_object_set_name (gtk_widget_get_accessible (close_button), _("Hide sidebar"));
 
 	image = gtk_image_new_from_icon_name ("window-close",
 	                                      GTK_ICON_SIZE_MENU);

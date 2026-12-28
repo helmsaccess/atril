@@ -57,6 +57,8 @@ static const BadTitleEntry bad_prefixes[] = {
 	{ EV_BACKEND_PDF, "Microsoft PowerPoint - " }
 };
 
+static void ev_window_title_update (EvWindowTitle *window_title);
+
 EvWindowTitle *
 ev_window_title_new (EvWindow *window)
 {
@@ -65,6 +67,8 @@ ev_window_title_new (EvWindow *window)
 	window_title = g_new0 (EvWindowTitle, 1);
 	window_title->window = window;
 	window_title->type = EV_WINDOW_TITLE_DOCUMENT;
+
+	ev_window_title_update (window_title);
 
 	return window_title;
 }

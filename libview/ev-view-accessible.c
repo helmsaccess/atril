@@ -60,7 +60,7 @@ struct _EvViewAccessiblePrivate {
 	guint         action_idle_handler;
 	GtkScrollType idle_scroll;
 
-	gint previous_cursor_page;
+	gint previous_page;
 	gint start_page;
 	gint end_page;
 
@@ -318,6 +318,31 @@ ev_view_accessible_action_iface_init (AtkActionIface * iface)
 }
 
 static void
+ev_view_accessible_set_current_page (EvViewAccessible *accessible,
+				     gint              page)
+{
+	EvViewAccessiblePrivate* priv = accessible->priv;
+	GtkWidget *widget = gtk_accessible_get_widget (GTK_ACCESSIBLE (accessible));
+	gint previous_page = priv->previous_page;
+
+	if (previous_page == page)
+		return;
+
+	priv->previous_page = page;
+
+	/* The page which is read has the focus if the view has it */
+	if (gtk_widget_has_focus (widget)) {
+		atk_object_notify_state_change (g_ptr_array_index (priv->children, previous_page),
+						ATK_STATE_FOCUSED, FALSE);
+		atk_object_notify_state_change (g_ptr_array_index (priv->children, page),
+						ATK_STATE_FOCUSED, TRUE);
+	}
+
+	/* +1 as user start to count on 1, but evince starts on 0 */
+	g_signal_emit_by_name (accessible, "page-changed", page + 1);
+}
+
+static void
 ev_view_accessible_cursor_moved (EvView *view,
                                  gint page,
                                  gint offset,
@@ -326,20 +351,7 @@ ev_view_accessible_cursor_moved (EvView *view,
 	EvViewAccessiblePrivate* priv = accessible->priv;
 	EvPageAccessible *page_accessible = NULL;
 
-	if (priv->previous_cursor_page != page) {
-		AtkObject *previous_page = NULL;
-		AtkObject *current_page = NULL;
-
-		previous_page = g_ptr_array_index (priv->children,
-						   priv->previous_cursor_page);
-		atk_object_notify_state_change (previous_page, ATK_STATE_FOCUSED, FALSE);
-		priv->previous_cursor_page = page;
-		current_page = g_ptr_array_index (priv->children, page);
-		atk_object_notify_state_change (current_page, ATK_STATE_FOCUSED, TRUE);
-
-		/* +1 as user start to count on 1, but evince starts on 0 */
-		g_signal_emit_by_name (accessible, "page-changed", page + 1);
-	}
+	ev_view_accessible_set_current_page (accessible, page);
 
 	page_accessible = g_ptr_array_index (priv->children, page);
 	g_signal_emit_by_name (page_accessible, "text-caret-moved", offset);
@@ -443,7 +455,7 @@ page_changed_cb (EvDocumentModel  *model,
 
 	view = EV_VIEW (gtk_accessible_get_widget (GTK_ACCESSIBLE (accessible)));
 	if (!ev_view_is_caret_navigation_enabled (view))
-		g_signal_emit_by_name (accessible, "page-changed", new_page + 1);
+		ev_view_accessible_set_current_page (accessible, new_page);
 }
 
 static void
@@ -463,12 +475,14 @@ initialize_children (EvViewAccessible *self)
 		g_ptr_array_add (self->priv->children, child);
 	}
         /* When a document is reloaded, it may have less pages.
-         * We need to update the end page accordingly to avoid
+         * We need to update the stored pages accordingly to avoid
          * invalid access to self->priv->children
          * See https://bugzilla.gnome.org/show_bug.cgi?id=735744
          */
 	if (self->priv->end_page >= n_pages)
 		self->priv->end_page = n_pages - 1;
+	if (self->priv->previous_page >= n_pages)
+		self->priv->previous_page = n_pages - 1;
 }
 
 static void

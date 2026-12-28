@@ -6581,6 +6581,10 @@ ev_view_change_page (EvView *view,
 	view->current_page = new_page;
 	view->pending_scroll = SCROLL_TO_PAGE_POSITION;
 
+	/* Not when the cursor itself was moved to that page */
+	if (view->caret_enabled && view->cursor_page != new_page)
+		ev_view_set_caret_cursor_position (view, new_page, 0);
+
 	ev_view_set_loading (view, FALSE);
 
 	ev_document_misc_get_pointer_position (GTK_WIDGET (view), &x, &y);

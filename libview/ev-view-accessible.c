@@ -142,6 +142,25 @@ ev_view_accessible_get_n_pages (EvViewAccessible *self)
 	return self->priv->children == NULL ? 0 : self->priv->children->len;
 }
 
+static void
+ev_view_accessible_widget_unset (GtkAccessible *accessible)
+{
+	EvViewAccessiblePrivate *priv = EV_VIEW_ACCESSIBLE (accessible)->priv;
+
+	if (priv->model) {
+		g_signal_handlers_disconnect_by_data (priv->model, accessible);
+		g_clear_object (&priv->model);
+	}
+	if (priv->action_idle_handler) {
+		g_source_remove (priv->action_idle_handler);
+		priv->action_idle_handler = 0;
+	}
+
+	clear_children (EV_VIEW_ACCESSIBLE (accessible));
+
+	GTK_ACCESSIBLE_CLASS (ev_view_accessible_parent_class)->widget_unset (accessible);
+}
+
 static AtkObject *
 ev_view_accessible_ref_child (AtkObject *obj,
 			      gint       i)
@@ -176,11 +195,13 @@ ev_view_accessible_class_init (EvViewAccessibleClass *klass)
 {
 	GObjectClass *object_class = G_OBJECT_CLASS (klass);
 	AtkObjectClass *atk_class = ATK_OBJECT_CLASS (klass);
+	GtkAccessibleClass *accessible_class = GTK_ACCESSIBLE_CLASS (klass);
 
 	object_class->finalize = ev_view_accessible_finalize;
 	atk_class->initialize = ev_view_accessible_initialize;
 	atk_class->get_n_children = ev_view_accessible_get_n_children;
 	atk_class->ref_child = ev_view_accessible_ref_child;
+	accessible_class->widget_unset = ev_view_accessible_widget_unset;
 }
 
 static void

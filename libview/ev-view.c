@@ -6001,7 +6001,10 @@ ev_view_dispose (GObject *object)
 		view->cursor_blink_timeout_id = 0;
 	}
 
-	g_clear_object(&view->accessible);
+	if (view->accessible) {
+		gtk_accessible_set_widget (GTK_ACCESSIBLE (view->accessible), NULL);
+		g_clear_object (&view->accessible);
+	}
 
 	G_OBJECT_CLASS (ev_view_parent_class)->dispose (object);
 }

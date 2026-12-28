@@ -162,12 +162,8 @@ ev_message_area_set_image_for_type (EvMessageArea *area,
 					  GTK_ICON_SIZE_DIALOG);
 
 	atk_obj = gtk_widget_get_accessible (GTK_WIDGET (area));
-	if (GTK_IS_ACCESSIBLE (atk_obj)) {
+	if (GTK_IS_ACCESSIBLE (atk_obj))
 		atk_object_set_role (atk_obj, ATK_ROLE_ALERT);
-		if (icon_name) {
-			atk_object_set_name (atk_obj, icon_name);
-		}
-	}
 }
 
 static void
@@ -321,6 +317,9 @@ ev_message_area_set_text (EvMessageArea *area,
 	} else {
 		gtk_label_set_markup (GTK_LABEL (area->priv->label), NULL);
 	}
+
+	atk_object_set_name (gtk_widget_get_accessible (GTK_WIDGET (area)),
+			     gtk_label_get_text (GTK_LABEL (area->priv->label)));
 
 	g_object_notify (G_OBJECT (area), "text");
 }

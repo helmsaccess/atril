@@ -6294,6 +6294,7 @@ ev_window_cmd_view_toggle_caret_navigation (GtkAction *action,
 
 	gtk_widget_show (message_area);
 	ev_window_set_message_area (window, message_area);
+	gtk_widget_child_focus (message_area, GTK_DIR_TAB_FORWARD);
 }
 
 static void

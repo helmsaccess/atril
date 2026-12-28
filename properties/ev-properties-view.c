@@ -157,6 +157,7 @@ set_property (EvPropertiesView *properties,
 	      gint             *row)
 {
 	GtkWidget *label;
+	GtkWidget *name_label = NULL;
 	gchar     *markup;
 	gchar     *valid_text;
 
@@ -169,6 +170,7 @@ set_property (EvPropertiesView *properties,
 
 		gtk_grid_attach (grid, label, 0, *row, 1, 1);
 		gtk_widget_show (label);
+		name_label = label;
 	}
 
 	if (!properties->labels[property]) {
@@ -201,6 +203,8 @@ set_property (EvPropertiesView *properties,
 
 	if (!properties->labels[property]) {
 		gtk_grid_attach (grid, label, 1, *row, 1, 1);
+		/* The value can be focused, connect it with its name */
+		gtk_label_set_mnemonic_widget (GTK_LABEL (name_label), label);
 		properties->labels[property] = label;
 	}
 

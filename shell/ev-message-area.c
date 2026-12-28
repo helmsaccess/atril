@@ -52,10 +52,20 @@ static void ev_message_area_get_property (GObject      *object,
 
 G_DEFINE_TYPE_WITH_PRIVATE (EvMessageArea, ev_message_area, GTK_TYPE_INFO_BAR)
 
+/* Without a close or cancel button GtkInfoBar ignores the Escape key */
+static void
+ev_message_area_close (GtkInfoBar *info_bar)
+{
+	gtk_info_bar_response (info_bar, GTK_RESPONSE_CANCEL);
+}
+
 static void
 ev_message_area_class_init (EvMessageAreaClass *class)
 {
 	GObjectClass *gobject_class = G_OBJECT_CLASS (class);
+	GtkInfoBarClass *info_bar_class = GTK_INFO_BAR_CLASS (class);
+
+	info_bar_class->close = ev_message_area_close;
 
 	gobject_class->set_property = ev_message_area_set_property;
 	gobject_class->get_property = ev_message_area_get_property;

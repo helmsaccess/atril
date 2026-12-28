@@ -170,7 +170,7 @@ ev_page_action_widget_init (EvPageActionWidget *action_widget)
 				  action_widget);
 
 	obj = gtk_widget_get_accessible (action_widget->entry);
-	atk_object_set_name (obj, "page-label-entry");
+	atk_object_set_name (obj, _("Page"));
 
 	gtk_box_pack_start (GTK_BOX (hbox), action_widget->entry,
 			    FALSE, FALSE, 0);

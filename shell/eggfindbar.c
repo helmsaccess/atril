@@ -586,6 +586,23 @@ egg_find_bar_get_case_sensitive (EggFindBar *find_bar)
 }
 
 /**
+ * egg_find_bar_get_status_text:
+ *
+ * Returns: the text set by egg_find_bar_set_status_text()
+ */
+const char *
+egg_find_bar_get_status_text (EggFindBar *find_bar)
+{
+  EggFindBarPrivate *priv;
+
+  g_return_val_if_fail (EGG_IS_FIND_BAR (find_bar), NULL);
+
+  priv = (EggFindBarPrivate *)find_bar->priv;
+
+  return gtk_label_get_text (GTK_LABEL (priv->status_label));
+}
+
+/**
  * egg_find_bar_set_status_text:
  *
  * Sets some text to display if there's space; typical text would

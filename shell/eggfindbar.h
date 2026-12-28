@@ -68,6 +68,7 @@ const char* egg_find_bar_get_search_string       (EggFindBar *find_bar);
 void        egg_find_bar_set_case_sensitive      (EggFindBar *find_bar,
                                                   gboolean    case_sensitive);
 gboolean    egg_find_bar_get_case_sensitive      (EggFindBar *find_bar);
+const char *egg_find_bar_get_status_text (EggFindBar *find_bar);
 void        egg_find_bar_set_status_text         (EggFindBar *find_bar,
                                                   const char *text);
 

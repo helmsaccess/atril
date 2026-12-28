@@ -206,6 +206,7 @@ struct _EvWindowPrivate {
 	gboolean in_reload;
 	EvFileMonitor *monitor;
 	guint setup_document_idle;
+	guint find_result_timeout;
 
 	EvDocument *document;
 	EvHistory *history;
@@ -245,6 +246,7 @@ struct _EvWindowPrivate {
 
 #define EV_WINDOW_IS_PRESENTATION(w) (w->priv->presentation_view != NULL)
 
+#define FIND_RESULT_DELAY 500 /* milliseconds after the last character */
 #define PAGE_SELECTOR_ACTION	"PageSelector"
 #define ZOOM_CONTROL_ACTION	"ViewZoom"
 #define NAVIGATION_ACTION	"Navigation"
@@ -5857,11 +5859,33 @@ ev_window_update_find_status_message (EvWindow *ev_window)
 	g_free (message);
 }
 
+/* The focus stays in the entry of the find bar, so assistive technologies have
+ * to be told about the result. */
+static gboolean
+ev_window_notify_find_result (EvWindow *ev_window)
+{
+#if ATK_CHECK_VERSION (2, 50, 0)
+	const char *message = egg_find_bar_get_status_text (EGG_FIND_BAR (ev_window->priv->find_bar));
+
+	if (message[0] != '\0')
+		g_signal_emit_by_name (gtk_widget_get_accessible (ev_window->priv->find_bar),
+				       "notification", message, ATK_LIVE_POLITE);
+#endif
+
+	ev_window->priv->find_result_timeout = 0;
+
+	return G_SOURCE_REMOVE;
+}
+
 static void
 ev_window_find_job_finished_cb (EvJobFind *job,
 				EvWindow  *ev_window)
 {
 	ev_window_update_find_status_message (ev_window);
+
+	/* A new search is started for each character which is typed */
+	ev_window->priv->find_result_timeout =
+		g_timeout_add (FIND_RESULT_DELAY, (GSourceFunc) ev_window_notify_find_result, ev_window);
 }
 
 static void
@@ -5882,6 +5906,11 @@ ev_window_find_job_updated_cb (EvJobFind *job,
 static void
 ev_window_clear_find_job (EvWindow *ev_window)
 {
+	if (ev_window->priv->find_result_timeout > 0) {
+		g_source_remove (ev_window->priv->find_result_timeout);
+		ev_window->priv->find_result_timeout = 0;
+	}
+
 	if (ev_window->priv->find_job != NULL) {
 		if (!ev_job_is_finished (ev_window->priv->find_job))
 			ev_job_cancel (ev_window->priv->find_job);
